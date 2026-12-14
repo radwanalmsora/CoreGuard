@@ -17,3 +17,25 @@ jobs:
         with:
           name: CoreGuard-win64
           path: dist
+      - name: Create MSIXVC package
+        shell: pwsh
+        run: |
+          $base = "https://api.nuget.org/v3-flatcontainer/microsoft.gdk.windows"
+          $ver = (Invoke-RestMethod "$base/index.json").versions | Where-Object { $_ -notmatch '-' } | Select-Object -Last 1
+          Invoke-WebRequest "$base/$ver/microsoft.gdk.windows.$ver.nupkg" -OutFile gdk.zip
+          Expand-Archive gdk.zip C:\gdknuget
+          $tool = Get-ChildItem C:\gdknuget -Recurse -Filter makepkg.exe | Select-Object -First 1
+          if (-not $tool) {
+            winget install --id Microsoft.Gaming.GDK --silent --accept-source-agreements --accept-package-agreements
+            $tool = Get-ChildItem "C:\Program Files (x86)\Microsoft GDK" -Recurse -Filter makepkg.exe | Select-Object -First 1
+          }
+          if (-not $tool) { throw "makepkg.exe not found" }
+          & $tool.FullName genmap /f layout.xml /d dist
+          if ($LASTEXITCODE -ne 0) { throw "genmap failed" }
+          New-Item -ItemType Directory out -Force | Out-Null
+          & $tool.FullName pack /f layout.xml /d dist /pd out /pc
+          if ($LASTEXITCODE -ne 0) { throw "pack failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreGuard-msixvc
+          path: out

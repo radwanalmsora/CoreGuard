@@ -1,1 +1,19 @@
-
+name: Build Core Guard
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release
+      - name: Collect game files
+        run: |
+          mkdir dist
+          copy build\Release\CoreGuard.exe dist
+          copy MicrosoftGame.config dist
+          xcopy Assets dist\Assets /E /I
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreGuard-win64
+          path: dist

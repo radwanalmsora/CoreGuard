@@ -1,4 +1,4 @@
-name: Build Core Guard
+name: Build CoreGuard
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -33,9 +33,14 @@ jobs:
           & $tool.FullName genmap /f layout.xml /d dist
           if ($LASTEXITCODE -ne 0) { throw "genmap failed" }
           New-Item -ItemType Directory out -Force | Out-Null
-          & $tool.FullName pack /f layout.xml /d dist /pd out /pc
+          & $tool.FullName pack /f layout.xml /d dist /pd out /pc /l
           if ($LASTEXITCODE -ne 0) { throw "pack failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: CoreGuard-msixvc
           path: out
+      - name: Check EKB
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem out -Filter *.ekb)) { throw "EKB file was not created" }
+          Get-ChildItem out

@@ -23,7 +23,7 @@ enum Screen { MENU, LEVELS, PLAY, PAUSE, WIN, LOSE, PRIVACY, ABOUT };
 struct Enemy { float a, d, v; bool fast, passed, dead; };
 struct Particle { float x, y, vx, vy, life; UINT32 c; };
 struct Button { D2D1_RECT_F r; int id; };
-const float PI = 3.14159265f, CX = 640, CY = 380, SHIELD = 95;
+const float PI = 3.14159265f, CENTER_X = 640, CENTER_Y = 380, SHIELD = 95;
 const int LEVEL_COUNT = 12;
 
 HWND hwnd;
@@ -138,7 +138,7 @@ void Update(float dt) {
     }
     for (auto& e : enemies) {
         e.d -= e.v * dt;
-        float x = CX + cosf(e.a) * e.d, y = CY + sinf(e.a) * e.d;
+        float x = CENTER_X + cosf(e.a) * e.d, y = CENTER_Y + sinf(e.a) * e.d;
         if (!e.passed && e.d <= SHIELD + 12) {
             e.passed = true;
             float diff = atan2f(sinf(e.a - shieldAngle), cosf(e.a - shieldAngle));
@@ -166,18 +166,18 @@ void Logo(float x, float y, float s) {
 }
 
 void DrawGame() {
-    Ring(CX, CY, SHIELD, 0x1E3A5F, 2);
-    Ring(CX, CY, 230, 0x15233F, 1);
+    Ring(CENTER_X, CENTER_Y, SHIELD, 0x1E3A5F, 2);
+    Ring(CENTER_X, CENTER_Y, 230, 0x15233F, 1);
     float pulse = 1 + .05f * sinf(clockT * 4);
-    Disc(CX, CY, 58 * pulse, 0xF59E0B, .15f); Disc(CX, CY, 38 * pulse, 0xFBBF24); Disc(CX, CY, 17, 0xFFF7D6);
+    Disc(CENTER_X, CENTER_Y, 58 * pulse, 0xF59E0B, .15f); Disc(CENTER_X, CENTER_Y, 38 * pulse, 0xFBBF24); Disc(CENTER_X, CENTER_Y, 17, 0xFFF7D6);
     float h = HalfArc();
     for (int i = 0; i < 24; i++) {
         float a = shieldAngle - h + i * h / 12, b = a + h / 12;
         Color(0x22D3EE);
-        dc->DrawLine({CX + cosf(a) * SHIELD, CY + sinf(a) * SHIELD}, {CX + cosf(b) * SHIELD, CY + sinf(b) * SHIELD}, brush.Get(), 10);
+        dc->DrawLine({CENTER_X + cosf(a) * SHIELD, CENTER_Y + sinf(a) * SHIELD}, {CENTER_X + cosf(b) * SHIELD, CENTER_Y + sinf(b) * SHIELD}, brush.Get(), 10);
     }
     for (auto& e : enemies) {
-        float x = CX + cosf(e.a) * e.d, y = CY + sinf(e.a) * e.d;
+        float x = CENTER_X + cosf(e.a) * e.d, y = CENTER_Y + sinf(e.a) * e.d;
         UINT32 c = e.fast ? 0xC084FC : 0xF43F5E;
         Disc(x, y, 19, c, .25f); Disc(x, y, e.fast ? 9.f : 12.f, c);
     }
@@ -286,7 +286,7 @@ LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         return 0;
     case WM_MOUSEMOVE:
         mx = (GET_X_LPARAM(l) - ox) / viewScale; my = (GET_Y_LPARAM(l) - oy) / viewScale;
-        if (screen == PLAY) shieldAngle = atan2f(my - CY, mx - CX);
+        if (screen == PLAY) shieldAngle = atan2f(my - CENTER_Y, mx - CENTER_X);
         return 0;
     case WM_LBUTTONDOWN: Click(); return 0;
     case WM_KEYDOWN:
